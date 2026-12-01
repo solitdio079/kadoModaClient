@@ -505,3 +505,17 @@ summary { cursor:pointer; font-weight:600; }
   .business-details > div { grid-template-columns:1fr; gap:6px; }
   .information-page h1 { font-size:31px; }
 }
+
+/* Product colors share content and have independent size inventories. */
+.color-inventory { display: grid; gap: 1rem; }
+.color-inventory-card { border: 1px solid var(--border, #ddd); padding: 1rem; border-radius: .5rem; min-width: 0; }
+.color-inventory-card legend { padding: 0 .4rem; font-weight: 600; }
+.color-inventory-heading { display: flex; gap: 1rem; align-items: end; justify-content: space-between; margin-bottom: 1rem; }
+.color-inventory label { display: grid; gap: .35rem; min-width: 0; }
+.color-size-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: end; gap: .7rem; margin-bottom: .7rem; }
+.variant-toggle { display: flex; gap: .6rem; align-items: center; }
+.size-button:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+.color-picker .size-button { min-width: 5rem; }
+@media(max-width: 600px) { .color-inventory-heading { flex-wrap: wrap; } .color-inventory-heading > label { width: 100%; } }
+
+.merge-group { display: grid; text-align: left; gap: .4rem; white-space: normal; }

@@ -34,6 +34,10 @@ export async function apiRequest<T>(path: string, options: RequestInit & { token
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
     const categoryMessages: Record<string, string> = {
+      MERGE_CHANGED: 'Ürünler değişmiş. Listeyi yenileyip ön izlemeyi tekrar açın.',
+      MERGE_CONFLICT: 'Ürünlerin ad, fiyat, kategori veya kampanyaları farklı. Önce bu bilgileri eşitleyin.',
+      MERGE_COLORS: 'Renk adları çakışıyor veya beden bilgisi eksik. Ürünleri düzenleyip tekrar deneyin.',
+      MERGED_PRODUCT: 'Bu kayıt birleştirilmiş. Ana ürünü düzenleyin.',
       CATEGORY_IN_USE: 'Önce bu kategorinin alt kategorilerini ve ürünlerini taşıyın veya kaldırın.',
       CATEGORY_CYCLE: 'Bir kategori kendisinin veya alt kategorisinin altına taşınamaz.',
       INVALID_CATEGORY_PARENT: 'Üst kategori artık mevcut değil. Listeyi yenileyip tekrar seçin.',

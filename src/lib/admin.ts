@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { apiRequest } from './api';
+import { colorVariantSchema, type ColorVariant } from './catalog';
 import { categorySchema } from './categories';
 export { categorySchema } from './categories';
 
@@ -8,7 +9,7 @@ export const campaignSchema = z.object({ id, name: z.string(), discount: z.numbe
 export const adminProductSchema = z.object({
   id, name: z.string(), details: z.string(), sizes: z.array(z.string()),
   total_qty: z.number().int().nonnegative(), price: z.union([z.string(), z.number()]).transform(String),
-  variant: z.string(), images: z.array(z.string()), categoryId: id,
+  variant: z.string(), colorVariants: z.array(colorVariantSchema).optional(), images: z.array(z.string()), categoryId: id,
   campaignId: id.nullable(), isDemo: z.boolean().default(false),
   category: categorySchema, campaign: campaignSchema.nullable(),
 });
@@ -55,10 +56,11 @@ export function validateImages(files: File[], required = false, max = 6) {
   if (files.some(f => f.size > 5 * 1024 * 1024)) return 'Her görsel en fazla 5 MB olabilir.';
   return null;
 }
-export function productPayload(values: ProductForm, files: File[]) {
+export function productPayload(values: ProductForm, files: File[], colorVariants?: ColorVariant[]) {
   const parsed = productFormSchema.parse(values);
   const body = new FormData();
   Object.entries(parsed).forEach(([key, value]) => body.append(key, value));
+  if (colorVariants) body.append('colorVariants', JSON.stringify(colorVariants));
   files.forEach(file => body.append('images', file));
   return body;
 }

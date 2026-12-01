@@ -264,3 +264,52 @@ category seeding is needed. Static demo mode uses the same reference hierarchy.
 Verification: `npm run check`; `tests/categories.browser.cjs` and
 `tests/admin.browser.cjs` with Playwright on NODE_PATH and a local Vite server.
 Both browser suites mock all API requests and never change the live store.
+
+## Colors within one product
+
+In **Yönetim → Ürünler**, create or edit a product. New products use the
+**Renkler ve beden stokları** matrix: add a color, add its sizes, then enter the
+quantity for each size. Total stock is calculated automatically. A zero quantity
+keeps a size visible as sold out. Removing a size makes it unavailable for that
+color. Shared name, description, price, category, campaign and images are edited
+once. The catalog shows one card with a color count; the product page selects a
+color and updates sizes/stock. The cart distinguishes colors and sizes and
+reconciles removed or changed variants after catalog refresh.
+
+Legacy products keep their original stock unless **Renk ve beden bazlı stok
+kullan** is enabled. With multiple sizes, enter the actual counts before saving;
+the old aggregate quantity cannot be inferred per size. Existing separate product
+records can be combined through the explicit merge preview. Color IDs remain stable when renamed.
+
+Deploy the matching kadomodaAPI migration `20261201000000_product_color_inventory`
+and API before the storefront update. No production database was changed locally.
+The checkout remains unavailable; these changes do not enable order/payment flow.
+
+Checks: `npm run check`. Optional browser regression:
+`TEST_BASE_URL=http://127.0.0.1:5182 node tests/colors.browser.cjs` with Playwright
+on NODE_PATH and a running Vite server. Browser API responses are mocked; the API
+integration suite separately validates persistence with disposable PostgreSQL.
+
+
+## Merge same-name color records
+
+Open **Yönetim → Ürünler → Aynı adlı ürünleri birleştir**. Select a detected
+name group, choose the primary product for the shared description, review colors,
+photos, total stock and description differences, then select **Renkleri birleştir**.
+The preview makes no changes; confirmation checks a server fingerprint to reject
+stale information. Conflicting prices/categories/campaigns and duplicate colors
+are rejected. Archived source rows are hidden from the catalog, while old URLs,
+cart selections and favorites resolve to the combined product.
+
+Merged legacy colors keep their aggregate quantity across all sizes until exact
+size counts are entered. The product editor exposes this as **Bu rengin toplam
+stoku (bedenler arasında ortak)**; **Bedenlere ayrı stok gir** switches to a size
+matrix. Enter the real breakdown before saving. Color-specific photos from the
+source products are retained and switch with the selected color.
+
+The API's `20261201010000_product_merge` migration is also required. Deploy both
+applications before applying a production merge. The local test using a copy of
+the inspected catalog merged 12 groups, reducing 39 visible listings to 15 while
+retaining all 39 original rows and all 195 stock units. Live products were only
+read, not merged. A report and product backup are saved in
+`../outputs/kadomoda-product-merge/`.
